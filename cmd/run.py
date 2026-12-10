@@ -87,6 +87,17 @@ def knobs(a):
             print("knobs", "ub", ub, "rep", rep, "done", flush=True)
     subprocess.run(["docker", "rm", "-f", NAME], capture_output=True)
 
+def threads(a):
+    for t in a.t:
+        args = ["-c", "4096", "-np", "1", "-t", str(t), "-b", "2048", "-ub", "512"]
+        server(args)
+        with open(f"{ROOT}/results/threads-t{t}.jsonl", "w") as f:
+            f.write(json.dumps(header(args)) + "\n")
+            for pi, p in enumerate(PROMPTS):
+                f.write(json.dumps({"prompt": pi, "threads": t, **ask(p, a.max_tokens)}) + "\n"); f.flush()
+        print("threads", t, "done", flush=True)
+    subprocess.run(["docker", "rm", "-f", NAME], capture_output=True)
+
 def crowd(a):
     args = ["-c", str(4096 * (a.crowd + 1)), "-np", str(a.crowd + 1), "-t", str(a.threads), "-b", "2048", "-ub", "512"]
     server(args)
@@ -122,7 +133,8 @@ def crowd(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=["knobs", "crowd", "all"])
+    p.add_argument("what", choices=["knobs", "crowd", "threads", "all"])
+    p.add_argument("--t", type=int, nargs="+", default=[1, 2, 4, 8])
     p.add_argument("--ub", type=int, nargs="+", default=[1, 16, 32, 64, 128, 256, 512])
     p.add_argument("--reps", type=int, default=3)
     p.add_argument("--n", type=int, default=60)
@@ -132,3 +144,4 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.what in ("knobs", "all"): knobs(a)
     if a.what in ("crowd", "all"): crowd(a)
+    if a.what in ("threads", "all"): threads(a)
