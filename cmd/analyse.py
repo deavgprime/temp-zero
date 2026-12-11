@@ -12,8 +12,10 @@ def rows(path):
 def key(toks):
     return hashlib.sha256(json.dumps(toks).encode()).hexdigest()[:8]
 
+MARKERS = 4                                            # <think>, newline, </think>, newline before the visible answer
+
 def split(a, b):
-    return next((i + 1 for i, (x, y) in enumerate(zip(a, b)) if x != y), None)
+    return next((i + 1 - MARKERS for i, (x, y) in enumerate(zip(a, b)) if x != y), None)
 
 def knobs():
     data = collections.defaultdict(dict)                    # prompt -> (ub, rep) -> tokens
@@ -37,7 +39,7 @@ def knobs():
             names.setdefault(k, chr(65 + len(names)))
             cells.append(names[k])
         print(f"| {p + 1} | " + " | ".join(cells) + f" | {len(names)} |")
-    print("\nFirst token where each setting differs from -ub 512 (blank = identical):\n")
+    print("\nFirst token of the visible answer where each setting differs from -ub 512 (blank = identical):\n")
     print("| Prompt | " + " | ".join(f"-ub {u}" for u in ubs[:-1]) + " |\n|---|" + "---|" * (len(ubs) - 1))
     for p, d in sorted(data.items()):
         ref = d[(ubs[-1], reps[0])]
@@ -49,7 +51,7 @@ def knobs():
             s = split(d[(u, reps[0])], ref)
             if s:
                 t = d[(u, reps[0])]
-                print(f"prompt {p + 1}, -ub {u} vs 512, token {s}: ...{''.join(ref[max(0, s - 9):s - 1])!r} then {ref[s - 1]!r} vs {t[s - 1]!r}")
+                print(f"prompt {p + 1}, -ub {u} vs 512, token {s}: ...{''.join(ref[max(MARKERS, s + MARKERS - 9):s + MARKERS - 1])!r} then {ref[s + MARKERS - 1]!r} vs {t[s + MARKERS - 1]!r}")
                 break
 
 def crowd():
