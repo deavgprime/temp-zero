@@ -1,5 +1,7 @@
 # temp-zero
 
+[Experiment summary and limitations](https://deavgprime.github.io/#temp-zero) · [Research evidence index](https://deavgprime.github.io/)
+
 **Does a language model give the same answer twice at temperature 0? Measured on an ordinary CPU.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
